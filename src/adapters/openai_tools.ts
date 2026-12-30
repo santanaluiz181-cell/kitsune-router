@@ -6,6 +6,8 @@ type Obj = Record<string, unknown>;
 export interface OpenAiChoice {
   message?: {
     content?: string | null;
+    reasoning_content?: string | null;
+    reasoning?: string | null;
     tool_calls?: Array<{
       id?: string;
       type?: string;
@@ -57,7 +59,11 @@ export function buildOpenAiMessages(messages: ChatMessage[]): Obj[] {
 export function extractOpenAiResponse(firstChoice?: OpenAiChoice): { text: string; toolCalls?: ToolCall[] } {
   const msg = firstChoice?.message;
   const rawContent = msg?.content ?? '';
-  const text = typeof rawContent === 'string' ? rawContent.trim() : '';
+  let text = typeof rawContent === 'string' ? rawContent.trim() : '';
+  if (!text) {
+    const reasoning = msg?.reasoning_content || msg?.reasoning || '';
+    text = typeof reasoning === 'string' ? reasoning.trim() : '';
+  }
   const toolCalls: ToolCall[] = [];
   if (Array.isArray(msg?.tool_calls)) {
     for (const tc of msg.tool_calls) {

@@ -2,6 +2,30 @@
 
 export const MODEL_CATALOG: ReadonlyArray<ModelProfile> = [
   {
+    id: 'gemini-3.1-flash-lite',
+    label: 'Gemini 3.1 Flash-Lite',
+    provider: 'google-ai-studio',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 1_000_000,
+    inputCostPer1MUsd: 0.1,
+    outputCostPer1MUsd: 0.4,
+    upstreamModelId: 'gemini-3.1-flash-lite',
+    notes: 'Live free-tier Flash-Lite model with active daily quota.'
+  },
+  {
+    id: 'gemma-4-26b-a4b-it',
+    label: 'Gemma 4 26B (Google AI Studio)',
+    provider: 'google-ai-studio',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 262_144,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'gemma-4-26b-a4b-it',
+    notes: 'Zero-cost Gemma 4 quota pool on Google AI Studio.'
+  },
+  {
     id: 'gemini-3.5-flash-lite',
     label: 'Gemini 3.5 Flash-Lite',
     provider: 'google-ai-studio',
@@ -146,6 +170,66 @@ export const MODEL_CATALOG: ReadonlyArray<ModelProfile> = [
     notes: 'Widely supported fallback model on older AI Studio keys.'
   },
   {
+    id: 'openrouter/particle-ai/particle-1:free',
+    label: 'OpenRouter: Particle-1 (Free 1M)',
+    provider: 'openrouter',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 1_048_576,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'particle-ai/particle-1:free',
+    notes: 'Fast zero-cost 1M context model via OpenRouter.'
+  },
+  {
+    id: 'openrouter/openrouter/free',
+    label: 'OpenRouter: Auto Free Router',
+    provider: 'openrouter',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 200_000,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'openrouter/free',
+    notes: 'Automatic zero-cost router across active OpenRouter free models.'
+  },
+  {
+    id: 'openrouter/nvidia/nemotron-3.5-lightning:free',
+    label: 'OpenRouter: Nemotron 3.5 Lightning (Free)',
+    provider: 'openrouter',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 1_000_000,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'nvidia/nemotron-3.5-lightning:free',
+    notes: 'Zero-cost reasoning model with 1M context via OpenRouter.'
+  },
+  {
+    id: 'openrouter/nvidia/nemotron-3.5-super-vl:free',
+    label: 'OpenRouter: Nemotron 3.5 Super VL (Free)',
+    provider: 'openrouter',
+    tierClass: 'balanced',
+    availableOnFreeTier: true,
+    contextWindow: 1_000_000,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'nvidia/nemotron-3.5-super-vl:free',
+    notes: 'Zero-cost Nemotron 3.5 Super VL via OpenRouter.'
+  },
+  {
+    id: 'openrouter/recursive/flint-v1.1:free',
+    label: 'OpenRouter: Recursive Flint v1.1 (Free)',
+    provider: 'openrouter',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 262_144,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'recursive/flint-v1.1:free',
+    notes: 'Zero-cost reasoning model via OpenRouter.'
+  },
+  {
     id: 'openrouter/google/gemini-2.5-flash-lite',
     label: 'OpenRouter: Gemini Flash-Lite',
     provider: 'openrouter',
@@ -194,6 +278,42 @@ export const MODEL_CATALOG: ReadonlyArray<ModelProfile> = [
     notes: '100% offline local inference with zero cost and maximum privacy.'
   },
   {
+    id: 'nvidia/qwen4-35b-a3b',
+    label: 'NVIDIA NIM: Qwen 4 35B-A3B',
+    provider: 'nvidia',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 262_144,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'qwen/qwen4-35b-a3b',
+    notes: 'Live fast zero-cost Qwen 4 MoE model via NVIDIA Build NIM.'
+  },
+  {
+    id: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+    label: 'NVIDIA NIM: Nemotron 3.5 Super VL 120B',
+    provider: 'nvidia',
+    tierClass: 'balanced',
+    availableOnFreeTier: true,
+    contextWindow: 1_000_000,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'nvidia/nemotron-3.5-super-vl-120b-a12b',
+    notes: 'Live 1M context Nemotron 3.5 Super VL via NVIDIA Build NIM.'
+  },
+  {
+    id: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+    label: 'NVIDIA NIM: Nemotron 3.5 Lightning 30B',
+    provider: 'nvidia',
+    tierClass: 'economy',
+    availableOnFreeTier: true,
+    contextWindow: 1_000_000,
+    inputCostPer1MUsd: 0,
+    outputCostPer1MUsd: 0,
+    upstreamModelId: 'nvidia/nemotron-3.5-lightning-30b-a3b',
+    notes: 'Live reasoning 1M context model via NVIDIA Build NIM.'
+  },
+  {
     id: 'nvidia/nemotron-3-ultra-550b-a55b',
     label: 'NVIDIA Nemotron Ultra (1M Tokens)',
     provider: 'nvidia',
@@ -206,28 +326,16 @@ export const MODEL_CATALOG: ReadonlyArray<ModelProfile> = [
     notes: 'Massive 1M token context reasoning model via NVIDIA Build NIM.'
   },
   {
-    id: 'nvidia/llama-3.1-nemotron-70b-instruct',
-    label: 'NVIDIA Nemotron 70B',
-    provider: 'nvidia',
-    tierClass: 'balanced',
-    availableOnFreeTier: true,
-    contextWindow: 131_072,
-    inputCostPer1MUsd: 0,
-    outputCostPer1MUsd: 0,
-    upstreamModelId: 'nvidia/llama-3.1-nemotron-70b-instruct',
-    notes: 'High-speed Nemotron 70B model via NVIDIA API.'
-  },
-  {
     id: 'freebuff/codebuff-deepseek-open',
-    label: 'Free Buffer Comunitario (DeepSeek / Ad-Block)',
+    label: 'Free Buffer / Pollinations (Zero-Key Fallback)',
     provider: 'freebuff',
     tierClass: 'economy',
     availableOnFreeTier: true,
     contextWindow: 64_000,
     inputCostPer1MUsd: 0,
     outputCostPer1MUsd: 0,
-    upstreamModelId: 'deepseek-chat',
-    notes: 'Gateway publico gratuito comunitario com filtro nativo de anuncios.'
+    upstreamModelId: 'openai',
+    notes: 'Gateway publico zero-key via Pollinations OpenAI-compatible.'
   }
 ];
 
@@ -240,7 +348,7 @@ export const DEFAULT_BASE_URLS: Readonly<Record<ProviderKind, string>> = {
   ollama: 'http://127.0.0.1:11434',
   'openai-compat': 'http://127.0.0.1:1234',
   nvidia: 'https://integrate.api.nvidia.com',
-  freebuff: 'https://api.codebuff.com',
+  freebuff: 'https://text.pollinations.ai/openai',
   wusrouter: 'https://wusrouter.com/v1'
 };
 

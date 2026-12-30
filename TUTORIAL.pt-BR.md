@@ -70,7 +70,34 @@ Adicione ao `mcp_config.json`, ajustando o caminho:
 
 Reinicie o Antigravity. A pilula abre sozinha e acompanha cada requisicao.
 
-## Passo 8. Verificar saude
+## Passo 8. Conectar ao Graph-Mem-Archify (@claude-mem Anti-429)
+
+Para manter o pilar `@claude-mem` (`:37777`) do [**Graph-Mem-Archify v3.0**](https://github.com/santanaluiz181-cell/graph-mem-archify) gravando observacoes, decisoes e fatos FTS5 mesmo quando um provedor cai em HTTP `429`, aponte o `~/.claude-mem/settings.json` para o Kitsune Router (sem chaves reais):
+
+```json
+{
+  "CLAUDE_MEM_PROVIDER": "openai-compatible",
+  "CLAUDE_MEM_OPENAI_BASE_URL": "http://127.0.0.1:4319/v1",
+  "CLAUDE_MEM_OPENAI_API_KEY": "kitsune-local",
+  "CLAUDE_MEM_OPENAI_MODEL": "nvidia/qwen4-35b-a3b",
+  "CLAUDE_MEM_FALLBACK_MODEL": "openrouter/particle-ai/particle-1:free",
+  "CLAUDE_MEM_GEMINI_MODEL": "gemini-3.1-flash-lite"
+}
+```
+
+Se quiser importar suas chaves locais para o cofre DPAPI de uma vez, rode:
+
+```powershell
+node scripts/import_mj_keys.ts
+```
+
+Depois, com o Kitsune ativo em `http://127.0.0.1:4319`, execute o pipeline do Graph-Mem-Archify no seu repositorio:
+
+```powershell
+node /caminho/para/graph-mem-archify/src/cli.mjs . --project MeuProjeto --out .archify/architecture.html
+```
+
+## Passo 9. Verificar saude
 
 ```powershell
 npm test

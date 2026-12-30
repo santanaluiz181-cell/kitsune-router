@@ -45,7 +45,8 @@ export class OpenAICompatAdapter implements ProviderPort {
     const url = `${base}/chat/completions`;
     const headers = buildOpenAiHeaders(input.slot, input.secret);
     const payload = buildOpenAiPayload(input);
-    const signal = combineSignals(input.signal, this.defaultTimeoutMs);
+    const effectiveTimeout = input.slot.provider === 'freebuff' ? 18_000 : this.defaultTimeoutMs;
+    const signal = combineSignals(input.signal, effectiveTimeout);
 
     const response = await fetchWithNetworkGuard(url, {
       method: 'POST',
@@ -144,7 +145,7 @@ function buildOpenAiPayload(input: ProviderSendInput): Record<string, unknown> {
 }
 
 function ensureV1BaseUrl(baseUrl: string): string {
-  return /\/v1$/i.test(baseUrl) ? baseUrl : `${baseUrl}/v1`;
+  return /\/(v1|openai)$/i.test(baseUrl) ? baseUrl : `${baseUrl}/v1`;
 }
 
 function stripAdsIfFreebuff(provider: string, text: string): string {

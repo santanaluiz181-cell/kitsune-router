@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { estimateCostUsd, evaluateFailure, isSlotBlockedByPrivacy, markSlotHealthy, selectRoute } from '../src/domain/router_engine.ts';
+import { estimateCostUsd, evaluateFailure, interleaveCandidatesBySlot, isSlotBlockedByPrivacy, markSlotHealthy, selectRoute } from '../src/domain/router_engine.ts';
+import { extractOpenAiResponse } from '../src/adapters/openai_tools.ts';
 import type { KeySlotMetadata, RouteRequest } from '../src/domain/types.ts';
 
 function slot(over: Partial<KeySlotMetadata> = {}): KeySlotMetadata {
@@ -85,4 +86,29 @@ test('custo e economia nunca negativos e tratam NaN', () => {
 test('mutacao: inverter PrivacyGuard seria detectado', () => {
   const mutated = (s: KeySlotMetadata, sens: string) => !(sens === 'confidential' && s.tier === 'free');
   assert.notEqual(mutated(slot(), 'confidential'), isSlotBlockedByPrivacy(slot(), 'confidential'));
+});
+
+test('interleaveCandidatesBySlot alterna provedores imediatamente no fallback', () => {
+  const orSlot = slot({ id: 'or-1', provider: 'openrouter', priority: 22 });
+  const nvSlot = slot({ id: 'nv-1', provider: 'nvidia', priority: 20 });
+  const plan = selectRoute(req({ policy: 'economy' }), [orSlot, nvSlot]);
+  assert.equal(plan.ok, true);
+  if (plan.ok) {
+    assert.ok(plan.candidates.length >= 4);
+    assert.equal(plan.candidates[0].slot.id, 'or-1');
+    assert.equal(plan.candidates[1].slot.id, 'nv-1');
+    assert.equal(plan.candidates[2].slot.id, 'or-1');
+    assert.equal(plan.candidates[3].slot.id, 'nv-1');
+  }
+  const direct = interleaveCandidatesBySlot([]);
+  assert.deepEqual(direct, []);
+});
+
+test('extractOpenAiResponse usa reasoning_content quando content vem vazio', () => {
+  const r1 = extractOpenAiResponse({ message: { content: '', reasoning_content: 'OK pensado' } });
+  assert.equal(r1.text, 'OK pensado');
+  const r2 = extractOpenAiResponse({ message: { content: null, reasoning: 'fallback reasoning' } });
+  assert.equal(r2.text, 'fallback reasoning');
+  const r3 = extractOpenAiResponse({ message: { content: 'direto', reasoning_content: 'ignorado' } });
+  assert.equal(r3.text, 'direto');
 });

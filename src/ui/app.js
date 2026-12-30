@@ -103,6 +103,7 @@ function render() {
   renderLedger(usage.recentEntries);
   $('mcpSnippet').textContent = integration.mcpConfigJson;
   $('v1Snippet').textContent = `${integration.baseUrlV1}\nPill HUD: ${integration.pillUrl}`;
+  if ($('graphMemSnippet') && integration.graphMemSettingsJson) $('graphMemSnippet').textContent = integration.graphMemSettingsJson;
 }
 
 function slotState(s) {

@@ -29,6 +29,16 @@ Never read browser cookies silently. Guide the user to open `http://127.0.0.1:43
 - Click **Importar sessao Gemini CLI** (explicit opt-in from `~/.gemini/oauth_creds.json`), or
 - Click **Abrir login oficial** to sign into Google, Gemini Web, Claude Console, or DeepSeek and paste their official token into Windows DPAPI encrypted storage.
 
+## Graph-Mem-Archify v3.0 Integration (@claude-mem :37777 Anti-429 Backend)
+
+The Kitsune Router HTTP gateway (`http://127.0.0.1:4319/v1`) acts as the resilient anti-429 inference backend for the `@claude-mem` (`:37777`) observer pillar in [**Graph-Mem-Archify v3.0**](https://github.com/santanaluiz181-cell/graph-mem-archify) (Graphify AST, `@claude-mem`, Archify HTML5, TokenEconomizer, and 7-layer Memory OS on SQLite WAL + FTS5 + Fabric + SHA-256 Wiki + Ground Truth).
+
+- Point `~/.claude-mem/settings.json` to `http://127.0.0.1:4319/v1` with `CLAUDE_MEM_PROVIDER: "openai-compatible"` and placeholder key `"kitsune-local"` (never real secrets).
+- Recommended live free rotation: primary `nvidia/qwen4-35b-a3b`, fallback `openrouter/particle-ai/particle-1:free`, Google AI Studio `gemini-3.1-flash-lite`, plus zero-key Pollinations (`freebuff` at `https://text.pollinations.ai/openai`).
+- Round-robin slot interleaving (`interleaveCandidatesBySlot`) prevents hammering an exhausted provider so observation capture and FTS5 facts keep flowing through HTTP `429` cooldowns.
+- Batch local key import into the DPAPI vault is available via `node scripts/import_mj_keys.ts` (never commit `data/vault.enc.json` or real keys).
+- Extreme zero-quota fallback: when every provider enters HTTP `429` cooldown simultaneously, append durable facts/decisions to `graph-mem-archify`'s **Offline Memory Queue** (`queue add` -> `.memory-os/offline_queue.md`, `0` tokens, secret/CPF guard) and sync later with `queue replay --port 37777` or `queue replay --local-only`.
+
 ## Protocolo de Decisão de Roteamento (Gemini 3.8 Flash Low / Eco Mode)
 
 Ao operar no **Gemini 3.8 Flash (Low)** ou ao iniciar tarefas com alta demanda de tokens/cota, o agente DEVE acionar a caixa de múltipla escolha (`ask_question`) para o usuário decidir:

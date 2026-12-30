@@ -97,7 +97,7 @@ export function selectRoute(
     return routeFailure('INVALID_INPUT', 'Request must contain at least one non-empty message.');
   }
 
-  const enabledSlots = slots.filter((s) => s.enabled);
+  const enabledSlots = slots.filter((s) => s.enabled !== false);
   if (enabledSlots.length === 0) {
     return routeFailure(
       'NO_SLOTS_CONFIGURED',
@@ -110,7 +110,7 @@ export function selectRoute(
     scan.candidates.sort((a, b) => b.score - a.score);
     return {
       ok: true,
-      candidates: scan.candidates,
+      candidates: interleaveCandidatesBySlot(scan.candidates),
       blockedByPrivacyCount: scan.blockedByPrivacyCount,
       coolingDownCount: scan.coolingDownCount
     };
@@ -196,7 +196,7 @@ function buildCandidatesForSlot(
 export function listActiveModels(slots: ReadonlyArray<KeySlotMetadata>): ModelProfile[] {
   const found = new Map<string, ModelProfile>();
   for (const slot of slots) {
-    if (!slot.enabled || slot.authInvalid) continue;
+    if (slot.enabled === false || slot.authInvalid) continue;
     for (const m of MODEL_CATALOG) if (slotSupportsModel(slot, m)) found.set(m.id, m);
     for (const id of slot.allowedModels) {
       if (MODEL_CATALOG.some((m) => m.id === id || m.upstreamModelId === id)) continue;
@@ -306,6 +306,28 @@ function diagnoseEmptyCandidates(stats: {
     blockedByPrivacyCount,
     coolingDownCount
   };
+}
+
+export function interleaveCandidatesBySlot(sorted: ReadonlyArray<RouteCandidate>): RouteCandidate[] {
+  const buckets = new Map<string, RouteCandidate[]>();
+  for (const cand of sorted) {
+    const list = buckets.get(cand.slot.id);
+    if (list) list.push(cand);
+    else buckets.set(cand.slot.id, [cand]);
+  }
+  const queues = [...buckets.values()];
+  const out: RouteCandidate[] = [];
+  for (let round = 0; ; round++) {
+    let added = false;
+    for (const q of queues) {
+      if (round < q.length) {
+        out.push(q[round]);
+        added = true;
+      }
+    }
+    if (!added) break;
+  }
+  return out;
 }
 
 function roundUsd(value: number): number {

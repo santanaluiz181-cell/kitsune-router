@@ -218,10 +218,24 @@ export function sendOpenAiSseCompletion(
 }
 
 export function buildIntegrationSnippets(port: number, cliEntryPath: string) {
+  const baseUrlV1 = `http://127.0.0.1:${port}/v1`;
   return {
-    baseUrlV1: `http://127.0.0.1:${port}/v1`,
-    claudeDesktopUrl: `http://127.0.0.1:${port}/v1`,
+    baseUrlV1,
+    claudeDesktopUrl: baseUrlV1,
     pillUrl: `http://127.0.0.1:${port}/?mode=pill`,
+    graphMemUrl: 'https://github.com/santanaluiz181-cell/graph-mem-archify',
+    graphMemSettingsJson: JSON.stringify(
+      {
+        CLAUDE_MEM_PROVIDER: 'openai-compatible',
+        CLAUDE_MEM_OPENAI_BASE_URL: baseUrlV1,
+        CLAUDE_MEM_OPENAI_API_KEY: 'kitsune-local',
+        CLAUDE_MEM_OPENAI_MODEL: 'nvidia/qwen4-35b-a3b',
+        CLAUDE_MEM_FALLBACK_MODEL: 'openrouter/particle-ai/particle-1:free',
+        CLAUDE_MEM_GEMINI_MODEL: 'gemini-3.1-flash-lite'
+      },
+      null,
+      2
+    ),
     mcpConfigJson: JSON.stringify(
       {
         mcpServers: {

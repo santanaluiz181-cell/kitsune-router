@@ -5,7 +5,7 @@
 # Kitsune Router
 
 <p>
-  <strong><a href="README.md">English (US)</a></strong> Â· <a href="README.pt-BR.md">PortuguÃªs (Brasil)</a>
+  <strong><a href="README.md">English (US)</a></strong> · <a href="README.pt-BR.md">Português (Brasil)</a>
 </p>
 
 **Turn your Antigravity, Codex, OpenAI-compatible, and MCP clients into a live multi-account AI workstation with automatic 429 failover, Windows DPAPI key encryption, PrivacyGuard, and an animated floating Pill HUD.**
@@ -14,6 +14,7 @@
 [![MCP Protocol](https://img.shields.io/badge/Antigravity-MCP%20Ready-FF7D26?style=for-the-badge&labelColor=181615)](src/adapters/mcp_server_adapter.ts)
 [![Windows DPAPI](https://img.shields.io/badge/Vault-Windows%20DPAPI-181615?style=for-the-badge&logo=windows&logoColor=FF7D26)](src/adapters/dpapi_vault_adapter.ts)
 [![PrivacyGuard](https://img.shields.io/badge/PrivacyGuard-Zero--Leak-10B981?style=for-the-badge&labelColor=181615)](src/domain/router_engine.ts)
+[![Graph-Mem-Archify](https://img.shields.io/badge/Memory%20OS-Graph--Mem--Archify%20v3-10B981?style=for-the-badge&labelColor=181615)](https://github.com/santanaluiz181-cell/graph-mem-archify)
 [![OpenAI Compatible](https://img.shields.io/badge/Gateway-%2Fv1%2Fchat%2Fcompletions-181615?style=for-the-badge&logo=openai&logoColor=FF7D26)](src/adapters/http_gateway_adapter.ts)
 
 </div>
@@ -43,20 +44,86 @@ When connected via MCP, a live **MJ-Notch Compact Pill HUD** floats smoothly alo
 
 ---
 
+## Native Graph-Mem-Archify Integration (Zero-Downtime Memory OS)
+
+<p align="center">
+  <a href="https://github.com/santanaluiz181-cell/graph-mem-archify">
+    <img src="assets/kitsune-graph-mem-bridge-banner.webp" alt="Kitsune Router bridging Graph-Mem-Archify Memory OS v3.0 with anti-429 failover" width="100%" />
+  </a>
+</p>
+
+<table>
+<tr>
+<td width="34%" align="center" valign="middle">
+  <a href="https://github.com/santanaluiz181-cell/graph-mem-archify">
+    <img src="assets/kitsune-memory-keeper-card.webp" alt="Kitsune guarding the hexagonal Graph-Mem-Archify memory vault cube" width="240" />
+  </a>
+</td>
+<td width="66%" valign="top">
+
+**Kitsune Router** (`http://127.0.0.1:4319/v1`) serves as the **zero-downtime inference engine (anti-429)** for the `@claude-mem` (`:37777`) observer pillar inside [**Graph-Mem-Archify v3.0**](https://github.com/santanaluiz181-cell/graph-mem-archify), uniting 5 local pillars with no Docker and no mandatory paid API keys:
+
+1. **Graphify AST** (`.graphify.json`): deterministic symbol graph and hub centrality (`0` LLM tokens).
+2. **`@claude-mem` (`:37777`)**: persistent cross-session observation memory powered by Kitsune Router.
+3. **Archify HTML5** (`.archify/architecture.html`): interactive standalone architecture maps derived from the graph.
+4. **TokenEconomizer**: tool pruning, local micro-skills, and loop guardrails.
+5. **Memory OS (7 layers)**: SQLite WAL + FTS5 with Bayesian trust scoring, cross-session Fabric, incremental SHA-256 Wiki, and Ground Truth hierarchy.
+
+Using `interleaveCandidatesBySlot` (round-robin across providers in `src/domain/router_engine.ts`), Kitsune never stalls on a single exhausted slot: whenever a provider hits HTTP `429`, observations, decisions, FTS5 facts, and session summaries seamlessly rotate to the next healthy provider.
+
+</td>
+</tr>
+</table>
+
+### Observer Setup (`~/.claude-mem/settings.json`)
+
+Use this sanitized snippet (zero real keys; Kitsune pulls encrypted secrets from the Windows DPAPI vault):
+
+```json
+{
+  "CLAUDE_MEM_PROVIDER": "openai-compatible",
+  "CLAUDE_MEM_OPENAI_BASE_URL": "http://127.0.0.1:4319/v1",
+  "CLAUDE_MEM_OPENAI_API_KEY": "kitsune-local",
+  "CLAUDE_MEM_OPENAI_MODEL": "nvidia/qwen4-35b-a3b",
+  "CLAUDE_MEM_FALLBACK_MODEL": "openrouter/particle-ai/particle-1:free",
+  "CLAUDE_MEM_GEMINI_MODEL": "gemini-3.1-flash-lite"
+}
+```
+
+### Run the Combined Pipeline
+
+```powershell
+# 1. Start Kitsune Router on port 4319 (with DPAPI vault slots loaded)
+npm start
+
+# 2. Index your repository with Graph-Mem-Archify v3.0 (AST + @claude-mem + Archify HTML5)
+node /path/to/graph-mem-archify/src/cli.mjs . --project MyProject --out .archify/architecture.html
+```
+
+> [!TIP]
+> **Zero-quota fallback (Offline Memory Queue):** if every provider enters HTTP `429` cooldown simultaneously, `graph-mem-archify` provides an append-only disk buffer (`.memory-os/offline_queue.md`, `0` tokens) with secret/CPF `SecurityGuard` and deduplicated replay:
+> `node /path/to/graph-mem-archify/src/cli.mjs queue add --project MyProject --title "..." --text "..."` and later `queue replay --port 37777` (or `--local-only` into SQLite FTS5).
+
+---
+
 ## Architecture (`Hexagonal Core + Loopback MCP Relay`)
 
 ```mermaid
 flowchart LR
     IDE["Antigravity / Codex / OpenAI Client"] -->|stdio JSON-RPC| MCP["McpServerAdapter"]
     IDE -->|POST /v1/chat/completions| HTTP["HttpGatewayAdapter (:4319)"]
+    GMA["Graph-Mem-Archify / @claude-mem (:37777)"] -->|POST /v1/chat/completions| HTTP
     MCP -->|POST /api/internal/event| HTTP
     HTTP -->|SSE /api/events| PILL["Floating Compact Pill HUD (/?mode=pill)"]
     MCP --> ORCH["RouterOrchestrator"]
     HTTP --> ORCH
-    ORCH --> PG["PrivacyGuard + 429 Cooldown Engine"]
-    PG -->|Google Account / AI Studio| GEM["GeminiApiAdapter (OAuth Bearer / API Key)"]
+    ORCH --> PG["PrivacyGuard + 429 Round-Robin Engine"]
+    PG -->|NVIDIA NIM| NIM["OpenAICompatAdapter (qwen4-35b / nemotron-3.5)"]
+    PG -->|Google AI Studio / OAuth| GEM["GeminiApiAdapter (gemini-3.1-flash-lite / gemma-4 / 3.8)"]
+    PG -->|OpenRouter| ORT["OpenAICompatAdapter (particle-1:free / flint:free)"]
+    PG -->|Pollinations / Freebuff| POL["OpenAICompatAdapter (/openai zero-key)"]
     PG -->|Claude| ANT["AnthropicAdapter (/v1/messages)"]
-    PG -->|DeepSeek / OpenRouter / Ollama| OAI["OpenAICompatAdapter (/v1/chat/completions)"]
+    PG -->|DeepSeek / WusRouter / Ollama| OAI["OpenAICompatAdapter (/v1/chat/completions)"]
     ORCH --> VAULT["Windows DPAPI Encrypted Vault"]
     ORCH --> SQLITE["SQLite Usage & Audit Ledger"]
 ```
@@ -65,19 +132,20 @@ flowchart LR
 
 ## Supported Providers & Models
 
-| Provider ID | Auth / Plan Connection | Included Catalog Highlights | PrivacyGuard |
+| Provider ID | Auth / Plan Connection | Live Catalog Highlights | PrivacyGuard |
 | :--- | :--- | :--- | :--- |
+| `nvidia` | NVIDIA NIM / Build API Key | `nvidia/qwen4-35b-a3b`, `nvidia/nemotron-3.5-super-vl-120b-a12b`, `nvidia/nemotron-3.5-lightning-30b-a3b`, `nvidia/nemotron-3-ultra-550b-a55b` | Public only |
+| `google-ai-studio` | Google AI Studio API Keys (multi-slot rotation) | `gemini-3.1-flash-lite`, `gemma-4-26b-a4b-it`, `gemini-3.8-pro`, `gemini-4-hydrogen`, `gemini-4-argon` | Public only |
 | `google-oauth` | Linked Google Account (`ya29...` / Gemini CLI OAuth) | `gemini-3.8-pro`, `gemini-3.5-flash`, `gemini-deep-research` | Public only |
-| `google-ai-studio` | Google AI Studio API Keys (multi-slot rotation) | `gemini-2.5-flash`, `gemini-3.8-pro`, `gemini-4-hydrogen`, `gemini-4-argon` | Public only |
+| `openrouter` | OpenRouter Key (`:free` tiers supported) | `openrouter/particle-ai/particle-1:free`, `openrouter/openrouter/free`, `openrouter/nvidia/nemotron-3.5-lightning:free`, `openrouter/recursive/flint-v1.1:free` | Public only |
+| `freebuff` | Pollinations Zero-Key (`https://text.pollinations.ai/openai`) | `freebuff/codebuff-deepseek-open` (upstream `openai`, no key needed) | Public only |
 | `anthropic` | Claude Console API Key or OAuth session token | `anthropic/claude-sonnet-4-5`, `anthropic/claude-opus-4` | Public only |
 | `deepseek` | DeepSeek Platform Key | `deepseek/deepseek-chat` (V3), `deepseek/deepseek-reasoner` (R1) | Public only |
-| `openrouter` | OpenRouter Key | `openrouter/deepseek/deepseek-r1:free`, `openrouter/qwen/qwen-2.5-coder-32b-instruct` | Public only |
-| `nvidia` | NVIDIA NIM / Build API Key | `nvidia/nemotron-3-ultra-550b-a55b`, `nvidia/llama-3.1-nemotron-70b-instruct` | Public only |
-| `freebuff` | Free Buffer Community Gateway (no key needed, ad-block enabled) | `freebuff/codebuff-deepseek-open` | Public only |
+| `wusrouter` | OpenAI-compatible gateway (`https://wusrouter.com/v1`) | Models configured on your WusRouter slot | Public only |
 | `ollama` | 100% offline local engine (`127.0.0.1:11434`) | `ollama/qwen2.5-coder:14b` + any local model | **Confidential & Public** |
 
 > [!NOTE]
-> **Free Buffer (`freebuff`) Community Notice**: Free Buffer is a community-supported gateway adapter with automatic in-flight ad sanitization (stripping `[Sponsored by ...]` patterns). It allows instant zero-cost routing without payment methods, but is subject to upstream community rate limits, cold starts, and intermittent availability. Keep your Google AI Studio or local Ollama slots configured for mission-critical workflows.
+> **Free Buffer / Pollinations (`freebuff`) Notice**: The `freebuff` provider now routes to the zero-key Pollinations OpenAI-compatible endpoint (`https://text.pollinations.ai/openai`) with automatic in-flight ad sanitization and `reasoning_content` / `reasoning` fallback. Because it is a shared public service, expect occasional rate limits or cold starts; keep your NVIDIA, Google AI Studio, OpenRouter, or local Ollama slots active for uninterrupted workflows.
 
 ---
 
@@ -146,11 +214,12 @@ When operating with **Gemini 3.8 Flash** on low reasoning effort or initiating q
 
 Copy [`skills/kitsune-router/SKILL.md`](skills/kitsune-router/SKILL.md) into your workspace or global skills folder so agents automatically follow `PrivacyGuard` confidentiality rules and wake up the Pill HUD when routing prompts.
 
-### 4. Connect Accounts Safely (User-Initiated)
+### 5. Connect Accounts Safely (User-Initiated)
 
 Inside **`03 // COFRE DPAPI`**:
 - **Importar sessao Gemini CLI**: explicitly imports your authenticated local `~/.gemini/oauth_creds.json` access token into Windows DPAPI storage without exposing secrets over plain HTTP responses.
 - **Abrir login oficial**: opens Google Account, Gemini Web (`3.8 Pro` / `Deep Research`), Claude Console, or DeepSeek Platform directly in your default browser so you remain 100% in control of authentication and terms of service.
+- **Batch local sync**: run `node scripts/import_mj_keys.ts` to sync local provider keys into the encrypted Windows DPAPI vault without committing plaintext secrets.
 
 ---
 

@@ -242,6 +242,7 @@ export class RouterOrchestrator {
     signal?: AbortSignal
   ): Promise<ExecuteCompletionResult> {
     const attemptedSlots: string[] = [];
+    const slotFailures = new Map<string, number>();
     let lastStatus = 502;
     let lastError = 'Todos os slots elegiveis falharam.';
     let maxRetryAfter = 0;
@@ -252,6 +253,8 @@ export class RouterOrchestrator {
         return buildAbortedResult(blockedByPrivacyCount, attemptedSlots);
       }
       const candidate = candidates[i];
+      const maxSlotFails = candidate.slot.provider === 'google-ai-studio' ? 2 : 1;
+      if ((slotFailures.get(candidate.slot.id) ?? 0) >= maxSlotFails) continue;
       attemptedSlots.push(candidate.slot.id);
       const outcome = await this.tryCandidate(source, routeReq, candidate, signal);
 
@@ -261,6 +264,8 @@ export class RouterOrchestrator {
         return { ...outcome.result, fallbackUsed: i > 0, attemptedSlots };
       }
 
+      const fatal = [401, 402, 403, 503].includes(outcome.httpStatus);
+      slotFailures.set(candidate.slot.id, fatal ? 99 : (slotFailures.get(candidate.slot.id) ?? 0) + 1);
       lastStatus = outcome.httpStatus;
       lastError = outcome.message;
       maxRetryAfter = Math.max(maxRetryAfter, outcome.retryAfterMs);
@@ -293,7 +298,7 @@ export class RouterOrchestrator {
   > {
     const startedAt = Date.now();
     const secret = (await this.vault.getSecret(candidate.slot.id)) ?? '';
-    if (candidate.slot.provider !== 'ollama' && !secret.trim()) {
+    if (candidate.slot.provider !== 'ollama' && candidate.slot.provider !== 'freebuff' && !secret.trim()) {
       return this.recordCandidateFailure(source, routeReq.sensitivity, candidate, 401, null, 'Chave secreta ausente no cofre', 0);
     }
 

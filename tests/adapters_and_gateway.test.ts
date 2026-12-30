@@ -147,6 +147,10 @@ test('HTTP gateway: /v1, /api/slots, playground, estatico e erros', async () => 
     const state = await (await fetch(`${base}/api/state`)).json();
     assert.equal(state.slots.length, 3);
     assert.match(state.integration.mcpConfigJson, /kitsune-router/);
+    assert.equal(state.integration.graphMemUrl, 'https://github.com/santanaluiz181-cell/graph-mem-archify');
+    assert.match(state.integration.graphMemSettingsJson, /127\.0\.0\.1/);
+    assert.match(state.integration.graphMemSettingsJson, /nvidia\/qwen4-35b-a3b/);
+    assert.ok(!/(AIza|nvapi-|sk-or-)/.test(state.integration.graphMemSettingsJson));
     const tg = await fetch(`${base}/api/slots/a/test`, { method: 'POST' });
     assert.equal((await tg.json()).ok, true);
     const del = await fetch(`${base}/api/slots/a`, { method: 'DELETE' });

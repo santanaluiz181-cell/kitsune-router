@@ -148,15 +148,19 @@ test('HTTP gateway /v1/messages e /v1/models para Claude Desktop e Claude Code',
 });
 
 test('testSlot probe executa ping e full mode com latency', async () => {
-  const { orch } = await setupGateway();
-  const ping = await orch.testSlot('claude-slot', 'ping');
-  assert.equal(ping.ok, true);
-  assert.equal(ping.mode, 'ping');
-  assert.ok(typeof ping.latencyMs === 'number');
+  const { orch, gw } = await setupGateway();
+  try {
+    const ping = await orch.testSlot('claude-slot', 'ping');
+    assert.equal(ping.ok, true);
+    assert.equal(ping.mode, 'ping');
+    assert.ok(typeof ping.latencyMs === 'number');
 
-  const full = await orch.testSlot('claude-slot', 'full');
-  assert.equal(full.ok, true);
-  assert.equal(full.mode, 'full');
-  assert.equal(full.streamOk, true);
-  assert.equal(full.toolCallOk, true);
+    const full = await orch.testSlot('claude-slot', 'full');
+    assert.equal(full.ok, true);
+    assert.equal(full.mode, 'full');
+    assert.equal(full.streamOk, true);
+    assert.equal(full.toolCallOk, true);
+  } finally {
+    await gw.stop();
+  }
 });
